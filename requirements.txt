@@ -1,0 +1,10 @@
+fastapi
+uvicorn[standard]
+google-genai
+google-cloud-firestore
+pydantic
+tenacity
+slowapi
+httpx
+pytest
+pytest-asyncio

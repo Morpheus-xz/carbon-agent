@@ -1,0 +1,15 @@
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+.git/
+.gitignore
+tests/
+.env
+*.json
+!cloudbuild.yaml
+.venv/
+venv/
+.DS_Store
+README.md
+Makefile

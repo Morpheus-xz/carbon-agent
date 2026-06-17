@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="EcoTrack — understand, track, and reduce your carbon footprint with personalized AI insights." />
+  <title>EcoTrack — Carbon Footprint Guide</title>
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+  <!-- Accessibility: skip link is the first focusable element -->
+  <a href="#main" class="skip-link">Skip to main content</a>
+
+  <header class="app-header">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">🌱</span>
+      <div>
+        <h1>EcoTrack</h1>
+        <p class="tagline">Understand · Track · Reduce your carbon footprint</p>
+      </div>
+    </div>
+    <nav aria-label="Primary">
+      <a href="#track">Track</a>
+      <a href="#understand">Understand</a>
+      <a href="#insights">Insights</a>
+      <a href="#reduce">Reduce</a>
+    </nav>
+  </header>
+
+  <div class="layout">
+    <!-- SIDEBAR: Log an activity (TRACK input) -->
+    <aside class="sidebar">
+      <section aria-label="Log an activity">
+        <h2>➕ Log an Activity</h2>
+        <form id="entry-form" autocomplete="off">
+          <label for="category">Category</label>
+          <select id="category" name="category" aria-label="Activity category" required></select>
+
+          <label for="subtype">Activity type</label>
+          <select id="subtype" name="subtype" aria-label="Activity subtype" required></select>
+
+          <p id="factor-hint" class="hint" aria-live="polite"></p>
+
+          <label for="amount">Amount</label>
+          <input type="number" id="amount" name="amount" min="0.0001" step="any"
+                 aria-label="Activity amount" placeholder="e.g. 25" required />
+
+          <label for="note">Note (optional)</label>
+          <input type="text" id="note" name="note" maxlength="200"
+                 aria-label="Optional note" placeholder="e.g. commute" />
+
+          <button type="submit" aria-label="Log this activity">Log activity</button>
+          <p id="form-status" class="hint" role="status" aria-live="polite"></p>
+        </form>
+      </section>
+    </aside>
+
+    <main id="main" class="dashboard">
+      <!-- TRACK -->
+      <section id="track" class="card" aria-label="Track your footprint">
+        <h2>📊 Track</h2>
+        <div class="stat">
+          <span class="stat-value" id="total-co2e">0</span>
+          <span class="stat-unit">kg CO₂e · last 30 days</span>
+        </div>
+        <h3>By category</h3>
+        <div id="category-bars" class="bars" aria-label="Footprint by category"></div>
+        <h3>Recent entries</h3>
+        <ul id="entries-list" class="entries" aria-label="Recent logged activities"></ul>
+      </section>
+
+      <!-- UNDERSTAND -->
+      <section id="understand" class="card" aria-label="Understand your footprint">
+        <h2>💡 Understand</h2>
+        <p class="muted">How your 30-day footprint compares to the global average.</p>
+        <div class="gauge" role="img" aria-label="Comparison to global average">
+          <div class="gauge-track">
+            <div class="gauge-fill" id="benchmark-fill"></div>
+            <div class="gauge-marker" id="benchmark-marker" aria-hidden="true"></div>
+          </div>
+          <p id="benchmark-text" class="muted" aria-live="polite"></p>
+        </div>
+      </section>
+
+      <!-- PERSONALIZED INSIGHTS -->
+      <section id="insights" class="card insights-card" aria-label="Personalized insights">
+        <h2>✨ Personalized Insights</h2>
+        <div id="insights-panel" role="status" aria-live="polite">
+          <p class="muted">Log an activity to unlock personalized AI insights.</p>
+        </div>
+        <button id="refresh-insights" type="button" aria-label="Refresh personalized insights">
+          Refresh insights
+        </button>
+      </section>
+
+      <!-- REDUCE -->
+      <section id="reduce" class="card" aria-label="Reduce your footprint">
+        <h2>🎯 Reduce</h2>
+
+        <h3>Goal progress</h3>
+        <form id="goal-form" class="inline-form">
+          <label for="goal-target">Monthly target (kg CO₂e)</label>
+          <input type="number" id="goal-target" min="1" step="any"
+                 aria-label="Monthly CO2e target" placeholder="e.g. 400" />
+          <button type="submit" aria-label="Set monthly goal">Set goal</button>
+        </form>
+        <div class="bars">
+          <div class="bar-row">
+            <div class="bar-track">
+              <div class="bar-fill goal-bar" id="goal-fill"></div>
+            </div>
+          </div>
+        </div>
+        <p id="goal-text" class="muted" aria-live="polite">No goal set yet.</p>
+
+        <h3>What-if simulator</h3>
+        <form id="simulate-form" class="inline-form">
+          <label for="sim-subtype">Activity</label>
+          <select id="sim-subtype" aria-label="Simulation activity"></select>
+          <label for="sim-current">Now</label>
+          <input type="number" id="sim-current" min="0" step="any" aria-label="Current amount" placeholder="50" />
+          <label for="sim-new">After</label>
+          <input type="number" id="sim-new" min="0" step="any" aria-label="New amount" placeholder="10" />
+          <button type="submit" aria-label="Run what-if simulation">Simulate</button>
+        </form>
+        <p id="simulate-text" class="muted" aria-live="polite"></p>
+
+        <h3>Personalized tips</h3>
+        <ul id="tips-list" class="tips" aria-label="Personalized reduction tips"></ul>
+      </section>
+    </main>
+  </div>
+
+  <footer class="app-footer">
+    <p>Numbers computed by a deterministic engine · narrative by Gemini ·
+       <a href="/health">health</a></p>
+  </footer>
+
+  <script src="/static/script.js" defer></script>
+</body>
+</html>

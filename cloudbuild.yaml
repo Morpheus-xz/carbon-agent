@@ -1,0 +1,58 @@
+steps:
+  # 1. Build image tagged with both the commit SHA and latest
+  - name: 'gcr.io/cloud-builders/docker'
+    args:
+      - 'build'
+      - '-t'
+      - 'gcr.io/$PROJECT_ID/carbon-agent:$COMMIT_SHA'
+      - '-t'
+      - 'gcr.io/$PROJECT_ID/carbon-agent:latest'
+      - '.'
+
+  # 2. Push the SHA-tagged image
+  - name: 'gcr.io/cloud-builders/docker'
+    args: ['push', 'gcr.io/$PROJECT_ID/carbon-agent:$COMMIT_SHA']
+
+  # 3. Push the latest-tagged image
+  - name: 'gcr.io/cloud-builders/docker'
+    args: ['push', 'gcr.io/$PROJECT_ID/carbon-agent:latest']
+
+  # 4. Deploy to Cloud Run
+  - name: 'gcr.io/google.com/cloudsdktool/cloud-sdk'
+    entrypoint: gcloud
+    args:
+      - 'run'
+      - 'deploy'
+      - 'carbon-agent'
+      - '--image=gcr.io/$PROJECT_ID/carbon-agent:$COMMIT_SHA'
+      - '--region=us-central1'
+      - '--platform=managed'
+      - '--allow-unauthenticated'
+      - '--set-secrets=GEMINI_API_KEY=gemini-api-key:latest'
+      - '--set-env-vars=GOOGLE_CLOUD_PROJECT=$PROJECT_ID'
+      - '--memory=512Mi'
+      - '--min-instances=1'
+      - '--max-instances=10'
+
+  # 5. Write a deployment log marker
+  - name: 'gcr.io/google.com/cloudsdktool/cloud-sdk'
+    entrypoint: gcloud
+    args:
+      - 'logging'
+      - 'write'
+      - 'carbon-agent-deployments'
+      - 'Carbon Agent $COMMIT_SHA deployed'
+      - '--severity=NOTICE'
+
+  # 6. Smoke-test the live /health endpoint
+  - name: 'gcr.io/google.com/cloudsdktool/cloud-sdk'
+    entrypoint: bash
+    args:
+      - '-c'
+      - |
+        SVC_URL=$(gcloud run services describe carbon-agent --region=us-central1 --format='value(status.url)')
+        curl -sf "$SVC_URL/health" && echo "✅ healthy" || echo "⚠️ failed"
+
+images:
+  - 'gcr.io/$PROJECT_ID/carbon-agent:$COMMIT_SHA'
+  - 'gcr.io/$PROJECT_ID/carbon-agent:latest'
