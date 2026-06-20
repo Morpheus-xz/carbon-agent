@@ -24,8 +24,24 @@ from tenacity import retry, stop_after_attempt, wait_exponential
 
 from app.config import GEMINI_MODEL, MAX_RETRIES
 
-# Singleton client — created once at module import, reused for every call.
-_client = genai.Client(api_key=os.environ["GEMINI_API_KEY"])
+# Lazily-created singleton client. We don't build it at import time so the app
+# (and serverless cold starts / the test suite) can boot even before the key is
+# read, and so a missing key surfaces as a clean runtime error on the first AI
+# call rather than an import crash that takes the whole process down.
+_client: genai.Client | None = None
+
+
+def _get_client() -> genai.Client:
+    global _client
+    if _client is None:
+        api_key = os.environ.get("GEMINI_API_KEY")
+        if not api_key:
+            raise RuntimeError(
+                "GEMINI_API_KEY is not set. Add it in your Vercel project "
+                "settings (Environment Variables) or local .env file."
+            )
+        _client = genai.Client(api_key=api_key)
+    return _client
 
 
 @retry(
@@ -36,7 +52,7 @@ _client = genai.Client(api_key=os.environ["GEMINI_API_KEY"])
 def _generate_sync(prompt: str) -> str:
     """Synchronous Gemini call with exponential-backoff retry."""
     contents = [types.Content(role="user", parts=[types.Part(text=prompt)])]
-    return _client.models.generate_content(
+    return _get_client().models.generate_content(
         model=GEMINI_MODEL, contents=contents
     ).text
 

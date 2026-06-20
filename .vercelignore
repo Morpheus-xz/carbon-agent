@@ -1,0 +1,12 @@
+tests/
+.pytest_cache/
+.idea/
+.vscode/
+Dockerfile
+.dockerignore
+cloudbuild.yaml
+Makefile
+__pycache__/
+*.pyc
+.env
+.env.*

@@ -3,8 +3,8 @@
 > Helps individuals **understand, track, and reduce** their carbon footprint
 > through simple actions and **personalized insights**.
 
-EcoTrack is a production-ready FastAPI + Gemini application deployed on Google
-Cloud Run. Every emission number is computed by a **pure, deterministic,
+EcoTrack is a production-ready FastAPI + Gemini application deployed on **Vercel**
+(serverless Python). Every emission number is computed by a **pure, deterministic,
 unit-tested engine**; Gemini is used *only* to narrate those numbers into
 personalized, human language.
 
@@ -66,8 +66,8 @@ Request → Pydantic validation → carbon_engine (pure math) → Storage
 | Storage | Firestore (prod) / in-memory (dev + tests) via Repository pattern |
 | Rate limiting | slowapi |
 | Frontend | Vanilla HTML/CSS/JS — zero build, zero charting library |
-| Runtime | Docker (non-root) on Cloud Run |
-| CI/CD | Cloud Build (`cloudbuild.yaml`) |
+| Runtime | Vercel serverless Python (ASGI) — Docker/Cloud Run also supported |
+| CI/CD | Vercel Git integration (auto-deploy on push) |
 
 ## Google Cloud services used
 
@@ -175,7 +175,48 @@ With no `GOOGLE_CLOUD_PROJECT` set, the app automatically uses in-memory
 storage, so you can run it locally with just a Gemini key (or `test-key` if you
 don't need live insights).
 
-## Deploy to Cloud Run
+## Deploy to Vercel (recommended)
+
+EcoTrack runs on Vercel's Python serverless runtime. The FastAPI app is exposed
+as an ASGI app from [`api/index.py`](api/index.py), and [`vercel.json`](vercel.json)
+rewrites every path to it (API routes **and** the static frontend mounted inside
+FastAPI). The static `static/**` files are bundled into the function.
+
+**One-time setup**
+
+1. Push this repo to GitHub and import it in the Vercel dashboard
+   (or run `npx vercel` from the project root).
+2. In **Project Settings → Environment Variables**, add:
+
+   | Name | Value |
+   |------|-------|
+   | `GEMINI_API_KEY` | your Gemini API key |
+
+3. Deploy. The first build installs `requirements.txt` automatically.
+
+```bash
+# Or via CLI:
+npm i -g vercel
+vercel                     # preview deploy
+vercel --prod              # production deploy
+# set the key once (or do it in the dashboard):
+vercel env add GEMINI_API_KEY
+```
+
+**Storage caveat on Vercel.** Vercel functions are stateless and ephemeral, so
+the app uses the **in-memory** store there (no `GOOGLE_CLOUD_PROJECT` is set).
+Entries and goals persist only within a warm instance and are not shared across
+instances — fine for demos and single-session use. For durable multi-user
+storage on Vercel, plug a serverless DB (e.g. Vercel Postgres / Upstash Redis /
+Firestore via a service-account key) into the `StorageRepository` interface; the
+Repository pattern makes this a single new file plus a branch in
+[`get_repository()`](app/services/storage/__init__.py).
+
+`google-cloud-firestore` is left out of `requirements.txt` for Vercel to keep
+the bundle under the size limit; re-add it (it's commented in the file) if you
+deploy the Firestore backend.
+
+## Deploy to Cloud Run (legacy)
 
 ```bash
 # One-time setup

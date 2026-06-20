@@ -8,6 +8,16 @@ name, or a limit: they import from this file. This makes the app auditable
 """
 from __future__ import annotations
 
+# Load a local .env for development (no-op in production, where Vercel/Cloud Run
+# inject env vars directly). Guarded so the app still runs if python-dotenv
+# isn't installed.
+try:
+    from dotenv import load_dotenv
+
+    load_dotenv()
+except ImportError:
+    pass
+
 # ---------------------------------------------------------------------------
 # Emission factors — kg CO2e per unit of activity.
 #

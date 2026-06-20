@@ -1,10 +1,15 @@
 fastapi
 uvicorn[standard]
 google-genai
-google-cloud-firestore
 pydantic
 tenacity
 slowapi
 httpx
+python-dotenv
 pytest
 pytest-asyncio
+
+# Optional — only needed for the legacy Google Cloud Run / Firestore backend.
+# Not installed for Vercel (which uses the in-memory store) to keep the
+# serverless bundle small. Uncomment if deploying to GCP with Firestore.
+# google-cloud-firestore

@@ -12,6 +12,7 @@ Every route below is tagged with the problem-statement verb it serves:
 from __future__ import annotations
 
 import logging
+import os
 import uuid
 from datetime import datetime, timezone
 from typing import Optional
@@ -351,9 +352,15 @@ async def set_goal(
 # ---------------------------------------------------------------------------
 # Static frontend
 # ---------------------------------------------------------------------------
-app.mount("/static", StaticFiles(directory="static"), name="static")
+# Anchor paths to the project root so they resolve regardless of the process
+# working directory (Cloud Run runs from /app; Vercel serverless runs from a
+# different cwd than where the static/ dir lives).
+_STATIC_DIR = os.path.join(
+    os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "static"
+)
+app.mount("/static", StaticFiles(directory=_STATIC_DIR), name="static")
 
 
 @app.get("/", include_in_schema=False)
 async def serve_index() -> FileResponse:
-    return FileResponse("static/index.html")
+    return FileResponse(os.path.join(_STATIC_DIR, "index.html"))
